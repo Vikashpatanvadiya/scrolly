@@ -203,35 +203,40 @@ const Sudoku: FC = () => {
 const DragonJump: FC = () => {
   const [playerY, setPlayerY] = useState(0);
   const [velocity, setVelocity] = useState(0);
-  const [obstacles, setObstacles] = useState<Array<{ id: number; x: number; height: number }>>([]);
+  const [obstacles, setObstacles] = useState<Array<{ id: number; x: number; height: number; type: 'cactus' | 'bird' }>>([]);
   const [score, setScore] = useState(0);
   const [gameOver, setGameOver] = useState(false);
-  const [gameSpeed, setGameSpeed] = useState(2);
-  const gameStateRef = useRef({ playerY: 0, velocity: 0, obstacles: [] as Array<{ id: number; x: number; height: number }>, gameSpeed: 2, nextId: 0, lastSpawn: 0, spawnInterval: 2000 });
+  const [gameSpeed, setGameSpeed] = useState(5);
+  const gameStateRef = useRef({ playerY: 0, velocity: 0, obstacles: [] as Array<{ id: number; x: number; height: number; type: 'cactus' | 'bird' }>, gameSpeed: 5, nextId: 0, lastSpawn: 0, spawnInterval: 1500 });
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const GRAVITY = 0.6;
-  const JUMP_FORCE = -12;
+  const GRAVITY = 0.8;
+  const JUMP_FORCE = -15;
   const GROUND_Y = 0;
-  const PLAYER_X = 20;
-  const PLAYER_SIZE = 32;
-  const OBSTACLE_WIDTH = 16;
+  const PLAYER_X = 50;
+  const PLAYER_SIZE = 40;
+  const OBSTACLE_WIDTH = 20;
   const GAME_HEIGHT = 160;
 
   const jump = () => {
-    if (gameOver || gameStateRef.current.playerY !== GROUND_Y) return;
-    gameStateRef.current.velocity = JUMP_FORCE;
-    setVelocity(JUMP_FORCE);
+    if (gameOver) {
+      reset();
+      return;
+    }
+    if (gameStateRef.current.playerY === GROUND_Y) {
+      gameStateRef.current.velocity = JUMP_FORCE;
+      setVelocity(JUMP_FORCE);
+    }
   };
 
   const reset = () => {
-    gameStateRef.current = { playerY: 0, velocity: 0, obstacles: [], gameSpeed: 2, nextId: 0, lastSpawn: 0, spawnInterval: 2000 };
+    gameStateRef.current = { playerY: 0, velocity: 0, obstacles: [], gameSpeed: 5, nextId: 0, lastSpawn: 0, spawnInterval: 1500 };
     setPlayerY(0);
     setVelocity(0);
     setObstacles([]);
     setScore(0);
     setGameOver(false);
-    setGameSpeed(2);
+    setGameSpeed(5);
   };
 
   useEffect(() => {
@@ -255,45 +260,62 @@ const DragonJump: FC = () => {
     const gameLoop = setInterval(() => {
       const state = gameStateRef.current;
       
+      // Gravity and movement
       state.velocity += GRAVITY;
-      state.playerY = Math.max(GROUND_Y, state.playerY + state.velocity);
+      state.playerY = Math.max(GROUND_Y, state.playerY - state.velocity);
       if (state.playerY <= GROUND_Y) {
         state.playerY = GROUND_Y;
         state.velocity = 0;
       }
       setPlayerY(state.playerY);
-      setVelocity(state.velocity);
 
       const containerWidth = containerRef.current?.clientWidth || 400;
       const now = Date.now();
+      
+      // Spawning
       if (now - state.lastSpawn > state.spawnInterval) {
         state.lastSpawn = now;
+        const type = Math.random() > 0.8 ? 'bird' : 'cactus';
         state.obstacles.push({
           id: state.nextId++,
           x: containerWidth,
-          height: Math.random() > 0.5 ? 30 : 40
+          height: type === 'bird' ? 30 : (Math.random() > 0.5 ? 40 : 50),
+          type
         });
       }
 
-      state.obstacles = state.obstacles.map(obs => ({ ...obs, x: obs.x - state.gameSpeed })).filter(obs => obs.x > -OBSTACLE_WIDTH);
-      setObstacles([...state.obstacles]);
+      // Update obstacles
+      state.obstacles = state.obstacles.map(obs => ({ ...obs, x: obs.x - state.gameSpeed }));
+      const remainingObstacles = state.obstacles.filter(obs => obs.x > -OBSTACLE_WIDTH);
+      state.obstacles = remainingObstacles;
+      setObstacles([...remainingObstacles]);
 
-      state.gameSpeed = Math.min(state.gameSpeed + 0.001, 8);
+      // Difficulty
+      state.gameSpeed = Math.min(state.gameSpeed + 0.002, 12);
       setGameSpeed(state.gameSpeed);
-      state.spawnInterval = Math.max(1000, 2000 - state.gameSpeed * 100);
+      state.spawnInterval = Math.max(800, 1500 - (state.gameSpeed - 5) * 100);
 
-      setScore(s => s + Math.floor(state.gameSpeed * 0.1));
+      setScore(s => s + 1);
 
+      // Collision
       state.obstacles.forEach(obs => {
-        const obsLeftPx = obs.x;
-        const obsRightPx = obs.x + OBSTACLE_WIDTH;
-        const playerLeftPx = PLAYER_X;
-        const playerRightPx = PLAYER_X + PLAYER_SIZE;
-        const obsTopPx = GAME_HEIGHT - obs.height;
-        const playerBottomPx = state.playerY;
-        const playerTopPx = state.playerY + PLAYER_SIZE;
+        const padding = 10;
+        const obsLeft = obs.x + padding;
+        const obsRight = obs.x + OBSTACLE_WIDTH - padding;
+        const playerLeft = PLAYER_X + padding;
+        const playerRight = PLAYER_X + PLAYER_SIZE - padding;
+        
+        const obsBottom = obs.type === 'bird' ? 60 : 0;
+        const obsTop = obsBottom + obs.height;
+        const playerBottom = state.playerY;
+        const playerTop = state.playerY + PLAYER_SIZE;
 
-        if (obsRightPx > playerLeftPx && obsLeftPx < playerRightPx && playerTopPx < GAME_HEIGHT && playerBottomPx > obsTopPx) {
+        if (
+          playerRight > obsLeft && 
+          playerLeft < obsRight && 
+          playerTop > obsBottom && 
+          playerBottom < obsTop
+        ) {
           setGameOver(true);
         }
       });
@@ -304,53 +326,56 @@ const DragonJump: FC = () => {
 
   return (
     <Card>
-      <GameHeader title="SKY RUSH" subtitle="Endless Reflex" icon="🐉" color="bg-orange-500/20 text-orange-400" />
+      <GameHeader title="SKY RUSH" subtitle="Dino Runner Style" icon="🦖" color="bg-gray-500/20 text-gray-400" />
       <div className="p-6" onClick={jump}>
-        <div ref={containerRef} className="relative w-full h-40 rounded-3xl overflow-hidden cursor-pointer shadow-inner bg-gradient-to-b from-sky-900 via-indigo-900 to-purple-900">
-          <div className="absolute top-4 right-6 text-2xl font-black text-white/40 tabular-nums">{score}</div>
+        <div ref={containerRef} className="relative w-full h-40 rounded-3xl overflow-hidden cursor-pointer shadow-inner bg-[#f7f7f7] border-2 border-gray-200">
+          <div className="absolute top-4 right-6 text-2xl font-black text-gray-400 tabular-nums">{score.toString().padStart(5, '0')}</div>
           
-          <div className="absolute bottom-0 w-full h-1 bg-white/20" />
+          {/* Ground line */}
+          <div className="absolute bottom-4 w-full h-[2px] bg-gray-300" />
           
+          {/* Player */}
           <div 
-            className="absolute z-20 rounded-full"
+            className="absolute z-20 flex items-center justify-center text-2xl"
             style={{
-              bottom: `${playerY}px`,
+              bottom: `${playerY + 4}px`,
               left: `${PLAYER_X}px`,
               width: `${PLAYER_SIZE}px`,
               height: `${PLAYER_SIZE}px`,
-              backgroundColor: '#ff6b35',
-              border: '3px solid #ff4500',
-              boxShadow: '0 0 10px rgba(255, 107, 53, 0.8)'
             }}
-          />
+          >
+            {gameOver ? '💀' : '🦖'}
+          </div>
           
+          {/* Obstacles */}
           {obstacles.map(obs => (
             <div
               key={obs.id}
-              className="absolute transition-none"
+              className="absolute flex items-center justify-center text-xl"
               style={{
-                bottom: '0px',
+                bottom: `${(obs.type === 'bird' ? 60 : 0) + 4}px`,
                 left: `${obs.x}px`,
                 width: `${OBSTACLE_WIDTH}px`,
                 height: `${obs.height}px`,
-                backgroundColor: '#4a5568'
               }}
-            />
+            >
+              {obs.type === 'bird' ? '🐦' : '🌵'}
+            </div>
           ))}
           
           {gameOver && (
-            <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center backdrop-blur-md animate-in fade-in duration-300">
-              <p className="text-orange-500 font-black text-2xl mb-6">GAME OVER</p>
+            <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center backdrop-blur-[1px] animate-in fade-in duration-300">
+              <p className="text-gray-600 font-black text-2xl mb-4 tracking-widest">GAME OVER</p>
               <button 
                 onClick={(e) => {e.stopPropagation(); reset()}} 
-                className="px-8 py-3 bg-white text-black text-xs font-black rounded-full shadow-xl shadow-orange-500/20 active:scale-95 transition-all"
+                className="p-3 bg-gray-100 rounded-full hover:bg-gray-200 transition-all text-2xl"
               >
-                RESTART
+                🔄
               </button>
             </div>
           )}
         </div>
-        <p className="text-center text-[10px] font-bold text-white/20 uppercase tracking-[0.2em] mt-4">Space/Up/Tap to jump</p>
+        <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mt-4">Press Space or Click to Jump</p>
       </div>
     </Card>
   );
@@ -363,6 +388,7 @@ const Casino: FC<{ balance: number; onBalanceChange: (delta: number) => void }> 
   const [crash, setCrash] = useState(1.0);
   const [active, setActive] = useState(false);
   const [crashBet, setCrashBet] = useState(50);
+  const [multiplier, setMultiplier] = useState(1);
 
   const playDice = () => {
     if (balance < betAmount || rolling) return;
@@ -412,12 +438,14 @@ const Casino: FC<{ balance: number; onBalanceChange: (delta: number) => void }> 
     if (!active) return;
     const t = setInterval(() => {
       setCrash(c => {
-        if (Math.random() > 0.96) { 
+        // Probability of crashing increases as multiplier goes up
+        const crashChance = 0.02 + (c * 0.01);
+        if (Math.random() < crashChance) { 
           setActive(false);
-          setResult(`💥 CRASHED at ${c.toFixed(1)}x | LOSS -${crashBet}`);
+          setResult(`💥 CRASHED at ${c.toFixed(2)}x | LOSS -${crashBet}`);
           return c; 
         }
-        return parseFloat((c + 0.1).toFixed(1));
+        return parseFloat((c + 0.05).toFixed(2));
       });
     }, 100);
     return () => clearInterval(t);
@@ -435,56 +463,57 @@ const Casino: FC<{ balance: number; onBalanceChange: (delta: number) => void }> 
     if (!active) return;
     const winAmount = Math.floor(crashBet * crash);
     onBalanceChange(winAmount);
-    setResult(`✅ Cashed out at ${crash.toFixed(1)}x | WIN +${winAmount}`);
+    setResult(`✅ Cashed out at ${crash.toFixed(2)}x | WIN +${winAmount}`);
     setActive(false);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="grid md:grid-cols-2 gap-6">
       <Card>
-        <GameHeader title="DICE & COIN" subtitle="Quick Luck Games" icon="🎲" color="bg-fuchsia-500/20 text-fuchsia-400" />
+        <GameHeader title="HIGH STAKES" subtitle="Dice & Coin" icon="💎" color="bg-indigo-500/20 text-indigo-400" />
         <div className="p-6">
-          <div className="mb-4 bg-white/5 rounded-2xl p-4">
-            <label className="block text-[10px] font-black text-white/40 uppercase tracking-widest mb-2">Bet Amount</label>
+          <div className="mb-6 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl p-4">
+            <div className="flex justify-between items-center mb-4">
+              <label className="text-[10px] font-black text-indigo-400/60 uppercase tracking-widest">Bet Amount</label>
+              <span className="text-xl font-black text-indigo-400">{betAmount} 🪙</span>
+            </div>
             <input 
-              type="range" 
-              min="10" 
-              max="200" 
-              step="10" 
+              type="range" min="10" max="500" step="10" 
               value={betAmount}
               onChange={e => setBetAmount(parseInt(e.target.value))}
-              className="w-full"
+              className="w-full accent-indigo-500"
               disabled={rolling}
             />
-            <div className="text-center text-xl font-black text-fuchsia-400 mt-2">{betAmount} 🪙</div>
           </div>
 
           <div className="flex gap-3 mb-6">
             <button 
               onClick={playDice} 
               disabled={rolling || balance < betAmount} 
-              className="flex-1 py-4 bg-white/5 hover:bg-white/10 active:bg-white/20 rounded-2xl border border-white/5 transition-all font-black text-xs text-fuchsia-400 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="group flex-1 py-6 bg-white/5 hover:bg-indigo-500/20 active:bg-indigo-500/30 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all disabled:opacity-30"
             >
-              ROLL DICE
+              <div className="text-2xl mb-1 group-hover:scale-110 transition-transform">🎲</div>
+              <div className="font-black text-[10px] text-indigo-400 uppercase tracking-widest">Dice</div>
             </button>
             <button 
               onClick={playCoin} 
               disabled={rolling || balance < betAmount} 
-              className="flex-1 py-4 bg-white/5 hover:bg-white/10 active:bg-white/20 rounded-2xl border border-white/5 transition-all font-black text-xs text-purple-400 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="group flex-1 py-6 bg-white/5 hover:bg-purple-500/20 active:bg-purple-500/30 rounded-2xl border border-white/5 hover:border-purple-500/20 transition-all disabled:opacity-30"
             >
-              FLIP COIN
+              <div className="text-2xl mb-1 group-hover:scale-110 transition-transform">🪙</div>
+              <div className="font-black text-[10px] text-purple-400 uppercase tracking-widest">Coin</div>
             </button>
           </div>
           
-          <div className="min-h-16 bg-black/40 rounded-2xl flex items-center justify-center border border-white/5 shadow-inner p-3">
+          <div className="h-20 bg-black/40 rounded-2xl flex items-center justify-center border border-white/5 shadow-inner p-4 text-center">
             {rolling ? (
-              <div className="flex gap-1">
-                <div className="w-1.5 h-1.5 bg-fuchsia-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                <div className="w-1.5 h-1.5 bg-fuchsia-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                <div className="w-1.5 h-1.5 bg-fuchsia-500 rounded-full animate-bounce" />
+              <div className="flex gap-2">
+                <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" />
               </div>
             ) : (
-              <span className="text-xs font-black text-white tracking-wide text-center">{result || 'PLACE YOUR BET'}</span>
+              <span className="text-xs font-black text-white tracking-wide">{result || 'SELECT GAME & PLACE BET'}</span>
             )}
           </div>
         </div>
@@ -493,47 +522,55 @@ const Casino: FC<{ balance: number; onBalanceChange: (delta: number) => void }> 
       <Card>
         <GameHeader title="MOON SHOT" subtitle="Multiplier Challenge" icon="🚀" color="bg-red-500/20 text-red-400" />
         <div className="p-6">
-          <div className="mb-4 bg-white/5 rounded-2xl p-4">
-            <label className="block text-[10px] font-black text-white/40 uppercase tracking-widest mb-2">Crash Bet</label>
+          <div className="mb-6 bg-red-500/5 border border-red-500/10 rounded-2xl p-4">
+            <div className="flex justify-between items-center mb-4">
+              <label className="text-[10px] font-black text-red-400/60 uppercase tracking-widest">Risk Amount</label>
+              <span className="text-xl font-black text-red-400">{crashBet} 🪙</span>
+            </div>
             <input 
-              type="range" 
-              min="10" 
-              max="200" 
-              step="10" 
+              type="range" min="10" max="500" step="10" 
               value={crashBet}
               onChange={e => setCrashBet(parseInt(e.target.value))}
-              className="w-full"
+              className="w-full accent-red-500"
               disabled={active}
             />
-            <div className="text-center text-xl font-black text-red-400 mt-2">{crashBet} 🪙</div>
           </div>
 
-          <div className="bg-black/60 rounded-3xl p-10 text-center border-2 border-red-500/10 shadow-inner mb-6 relative overflow-hidden">
-            <div className={`text-6xl font-black tabular-nums transition-all duration-75 ${active ? 'text-red-500 scale-110 drop-shadow-[0_0_20px_rgba(239,68,68,0.4)]' : 'text-white/20'}`}>
-              {crash.toFixed(1)}x
+          <div className="bg-black/80 rounded-3xl p-8 text-center border-2 border-red-500/10 shadow-inner mb-6 relative overflow-hidden">
+            <div className={`text-6xl font-black tabular-nums transition-all duration-75 ${active ? 'text-red-500 scale-110 drop-shadow-[0_0_30px_rgba(239,68,68,0.5)]' : 'text-white/10'}`}>
+              {crash.toFixed(2)}x
             </div>
-            {active && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] font-black text-red-500/40 animate-pulse uppercase tracking-[0.3em]">Rising...</div>}
+            {active && (
+              <div className="mt-4 flex flex-col items-center">
+                <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-2">
+                  <div className="h-full bg-red-500 animate-pulse" style={{ width: `${Math.min(100, (crash - 1) * 20)}%` }} />
+                </div>
+                <div className="text-[10px] font-black text-red-500/60 mt-2 animate-pulse uppercase tracking-widest">Current Value: {Math.floor(crashBet * crash)} 🪙</div>
+              </div>
+            )}
           </div>
 
           <div className="flex gap-3">
-            <button 
-              onClick={startCrash} 
-              disabled={active || balance < crashBet} 
-              className={`flex-1 py-4 rounded-2xl font-black text-xs tracking-widest transition-all ${active || balance < crashBet ? 'bg-white/5 text-white/30 cursor-not-allowed' : 'bg-red-500 text-white shadow-lg shadow-red-500/20 active:scale-95'}`}
-            >
-              LAUNCH
-            </button>
-            <button 
-              onClick={cashOut} 
-              disabled={!active} 
-              className={`flex-1 py-4 rounded-2xl font-black text-xs tracking-widest transition-all ${!active ? 'bg-white/5 text-white/30 cursor-not-allowed' : 'bg-green-500 text-white shadow-lg shadow-green-500/20 active:scale-95'}`}
-            >
-              CASH OUT
-            </button>
+            {!active ? (
+              <button 
+                onClick={startCrash} 
+                disabled={balance < crashBet} 
+                className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-black text-xs tracking-widest transition-all shadow-lg shadow-red-500/20 active:scale-95 disabled:opacity-30"
+              >
+                LAUNCH ROCKET
+              </button>
+            ) : (
+              <button 
+                onClick={cashOut} 
+                className="flex-1 py-4 bg-green-500 hover:bg-green-600 text-white rounded-2xl font-black text-xs tracking-widest transition-all shadow-lg shadow-green-500/20 animate-pulse active:scale-95"
+              >
+                CASH OUT (+{Math.floor(crashBet * crash - crashBet)})
+              </button>
+            )}
           </div>
 
-          {result && (
-            <div className="mt-4 text-xs font-black text-center text-white/60">{result}</div>
+          {result && !active && (
+            <div className="mt-4 text-[10px] font-black text-center text-white/40 uppercase tracking-widest">{result}</div>
           )}
         </div>
       </Card>
@@ -674,6 +711,7 @@ export const HomeView: FC = () => {
   const { connection } = useConnection();
   const [activeTab, setActiveTab] = useState<Tab>('FEED');
   const [casinoBalance, setCasinoBalance] = useState(500);
+  const [selectedGame, setSelectedGame] = useState<string | null>(null);
 
   const { getUserSOLBalance } = useUserSOLBalanceStore();
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
@@ -693,20 +731,36 @@ export const HomeView: FC = () => {
   return (
     <div className="md:hero mx-auto p-4">
       <div className="md:hero-content flex flex-col w-full max-w-5xl">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-8 mb-6">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-br from-indigo-400 via-fuchsia-400 to-cyan-300">
-              Play, Learn & Earn
-            </h1>
-            <p className="mt-2 text-sm text-white/50 max-w-xl">
-              A mini arcade of casual Solana-powered games. Switch tabs, try different challenges, and keep an eye on your balance.
-            </p>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-12 mb-10 w-full">
+          <div className="flex flex-col items-center md:items-start text-center md:text-left">
+            <div className="px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-black uppercase tracking-[0.25em] text-indigo-200 mb-4 inline-block">
+              Arcade Mode Active
+            </div>
+            
+            <div className="mb-8 inline-flex items-center rounded-full bg-white/5 p-1.5 border border-white/10 shadow-2xl backdrop-blur-xl">
+              {TABS.map(tab => (
+                <button
+                  key={tab}
+                  onClick={() => {
+                    setActiveTab(tab);
+                    setSelectedGame(null);
+                  }}
+                  className={`px-8 md:px-10 py-3 rounded-full text-xs md:text-sm font-black tracking-[0.2em] transition-all duration-500 ${
+                    activeTab === tab
+                      ? 'bg-white text-black shadow-[0_0_30px_rgba(255,255,255,0.2)]'
+                      : 'text-white/40 hover:text-white hover:bg-white/5'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-col items-end gap-2">
-            <div className="px-4 py-2 rounded-2xl bg-white/5 border border-white/10 text-right">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40">Wallet Balance</p>
-              <p className="text-lg font-black text-white">
+          <div className="flex flex-col items-center md:items-end gap-3">
+            <div className="px-6 py-4 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-md text-center md:text-right min-w-[200px] shadow-2xl transition-all hover:border-white/20">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 mb-1">Wallet Balance</p>
+              <p className="text-2xl font-black text-white tracking-tight">
                 {publicKey ? (
                   walletBalance !== null ? `${walletBalance.toFixed(3)} SOL` : 'Loading...'
                 ) : (
@@ -714,44 +768,67 @@ export const HomeView: FC = () => {
                 )}
               </p>
             </div>
-            <div className="px-4 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-black uppercase tracking-[0.25em] text-indigo-200">
-              Arcade Mode
-            </div>
+            <div className="text-[9px] font-bold text-white/20 uppercase tracking-[0.4em]">Solana Mainnet-Beta</div>
           </div>
         </div>
 
-        <div className="mb-6 inline-flex items-center rounded-full bg-white/5 p-1 border border-white/10 self-center md:self-start">
-          {TABS.map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-black tracking-[0.2em] transition-all ${
-                activeTab === tab
-                  ? 'bg-white text-black shadow-lg'
-                  : 'text-white/50 hover:text-white'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
         {activeTab === 'FEED' && (
-          <div className="grid md:grid-cols-2 gap-6">
-            <Snake />
-            <DragonJump />
+          <div className="w-full">
+            {!selectedGame ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+                <button 
+                  onClick={() => setSelectedGame('SLITHER')}
+                  className="group relative h-64 rounded-[2.5rem] bg-gradient-to-br from-green-500/20 to-emerald-900/40 border border-white/10 overflow-hidden transition-all hover:scale-[1.02] hover:border-green-500/30 active:scale-[0.98] shadow-2xl"
+                >
+                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20" />
+                  <div className="relative h-full flex flex-col items-center justify-center p-8">
+                    <div className="text-6xl mb-6 group-hover:scale-125 group-hover:rotate-12 transition-all duration-500">🐍</div>
+                    <h2 className="text-2xl font-black text-white tracking-widest mb-2">NEON SLITHER</h2>
+                    <p className="text-[10px] font-bold text-green-400/60 uppercase tracking-[0.3em]">Classic Arcade Action</p>
+                    <div className="mt-6 px-6 py-2 rounded-full bg-white/10 text-[10px] font-black text-white border border-white/10 group-hover:bg-white group-hover:text-black transition-all">PLAY NOW</div>
+                  </div>
+                </button>
+
+                <button 
+                  onClick={() => setSelectedGame('RUSH')}
+                  className="group relative h-64 rounded-[2.5rem] bg-gradient-to-br from-gray-500/20 to-gray-900/40 border border-white/10 overflow-hidden transition-all hover:scale-[1.02] hover:border-gray-400/30 active:scale-[0.98] shadow-2xl"
+                >
+                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20" />
+                  <div className="relative h-full flex flex-col items-center justify-center p-8">
+                    <div className="text-6xl mb-6 group-hover:scale-125 group-hover:-rotate-12 transition-all duration-500">🦖</div>
+                    <h2 className="text-2xl font-black text-white tracking-widest mb-2">SKY RUSH</h2>
+                    <p className="text-[10px] font-bold text-gray-400/60 uppercase tracking-[0.3em]">Endless Reflex Challenge</p>
+                    <div className="mt-6 px-6 py-2 rounded-full bg-white/10 text-[10px] font-black text-white border border-white/10 group-hover:bg-white group-hover:text-black transition-all">PLAY NOW</div>
+                  </div>
+                </button>
+              </div>
+            ) : (
+              <div className="animate-in zoom-in-95 duration-500">
+                <button 
+                  onClick={() => setSelectedGame(null)}
+                  className="mb-6 flex items-center gap-2 text-[10px] font-black text-white/40 hover:text-white transition-all uppercase tracking-widest group"
+                >
+                  <span className="group-hover:-translate-x-1 transition-transform">←</span> Back to Games
+                </button>
+                <div className="max-w-2xl mx-auto shadow-[0_0_100px_rgba(0,0,0,0.5)]">
+                  {selectedGame === 'SLITHER' ? <Snake /> : <DragonJump />}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === 'CASINO' && (
-          <Casino
-            balance={casinoBalance}
-            onBalanceChange={delta => setCasinoBalance(b => Math.max(0, b + delta))}
-          />
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 w-full">
+            <Casino
+              balance={casinoBalance}
+              onBalanceChange={delta => setCasinoBalance(b => Math.max(0, b + delta))}
+            />
+          </div>
         )}
 
         {activeTab === 'KIDS' && (
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-8 duration-700 w-full">
             <Kids />
             <Memory />
           </div>
