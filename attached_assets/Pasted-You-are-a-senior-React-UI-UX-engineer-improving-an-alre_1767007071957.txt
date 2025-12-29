@@ -1,0 +1,221 @@
+You are a senior React + UI/UX engineer improving an already built Scrolly-style mini-game app.
+
+The app works.
+Your job is to improve structure, usability, and polish, not to rebuild it.
+
+🔒 HARD CONSTRAINTS (NON-NEGOTIABLE)
+❌ DO NOT
+
+Create a new project
+
+Create new files or folders
+
+Rewrite the app architecture
+
+Break the existing phone-frame UI
+
+Change the theme or layout system
+
+Add heavy libraries
+
+Add placeholders or “Coming Soon”
+
+Re-add Chess
+
+✅ YOU MUST
+
+Work inside existing code (prefer index.tsx)
+
+Use simple React state
+
+Keep everything lightweight (free Replit safe)
+
+Ensure all games are fully playable
+
+Preserve Feed / Casino / Kids tabs
+
+🎯 CORE OBJECTIVE
+
+Turn the app into a clean, section-based mini-game platform with:
+
+Easy navigation
+
+One game visible at a time
+
+Working wallet balance
+
+Improved Casino experience
+
+Clear, fun UI
+
+🧭 REQUIRED NAVIGATION CHANGE (CRITICAL)
+SECTION-WISE GAME FLOW
+
+Each tab (Feed / Casino / Kids) must follow this flow:
+
+1️⃣ Game Selection Screen
+
+Show game cards or buttons
+
+One card per game
+
+Each card has:
+
+Game name
+
+Icon/emoji
+
+“Play” button
+
+2️⃣ Game Play Screen
+
+Clicking “Play”:
+
+Opens that game full-screen inside the phone frame
+
+Hides all other games
+
+Add a clear ← Back button to return to selection
+
+⚠️ No routing
+⚠️ Use simple state like activeGame
+
+🟦 FEED SECTION — GAMES TO INCLUDE
+
+Include both of the following games in Feed:
+
+🐍 Snake
+
+Fully playable with keyboard arrow keys
+
+Use keydown listener
+
+Prevent opposite-direction bug
+
+Restart button works
+
+Clean up event listeners on exit
+
+🔢 Sudoku
+
+Clean grid UI
+
+Use <input type="text">
+
+❌ Remove up/down arrows
+
+Allow only digits 1–9
+
+One digit max per cell
+
+Clear invalid input automatically
+
+🟪 CASINO SECTION — MAKE IT BETTER
+💰 WALLET (IMPORTANT)
+
+Implement a simple simulated wallet:
+
+Balance shown at the top of the app
+
+Visible at all times
+
+Starts with a default amount (example: 1000 coins)
+
+Styled cleanly (chip / coin style)
+
+🎰 CASINO GAMES
+
+Improve Casino games so they:
+
+Use the wallet balance
+
+Allow placing a bet
+
+Win/Lose updates balance
+
+Show result clearly
+
+Casino games must feel:
+
+Clear
+
+Responsive
+
+Fun (even if demo-only)
+
+⚠️ No blockchain calls required
+⚠️ Local state is enough
+
+🟨 KIDS SECTION — ADD MEMORY GAME
+
+Add Memory Match Game in Kids section:
+
+Simple card flip game
+
+Small grid (lightweight)
+
+Match detection
+
+Success feedback
+
+Easy for touch devices
+
+Kids section must include:
+
+Memory Game
+
+(Optional) simple puzzle if already exists
+
+🎨 UI & UX IMPROVEMENTS (VERY IMPORTANT)
+
+Apply across the app:
+
+One game visible at a time
+
+Clear hierarchy:
+
+Wallet (top)
+
+Tab
+
+Game selection
+
+Active game
+
+Better spacing
+
+Bigger buttons
+
+Clear Back button
+
+Consistent card styles
+
+Smooth but lightweight transitions
+
+❌ Do NOT redesign layout
+❌ Do NOT break spacing
+
+🧪 QUALITY CHECK (MUST PASS)
+
+Before finishing, ensure:
+
+✔ Game selection → game → back works everywhere
+✔ Snake playable via keyboard
+✔ Sudoku inputs clean (no arrows)
+✔ Wallet visible and updates
+✔ Casino uses wallet balance
+✔ Memory game works
+✔ No console errors
+✔ Mobile-friendly
+
+📦 RESPONSE FORMAT (STRICT)
+
+You must respond with:
+
+Updated code only
+
+No explanations
+
+No comments
+
+No TODOs

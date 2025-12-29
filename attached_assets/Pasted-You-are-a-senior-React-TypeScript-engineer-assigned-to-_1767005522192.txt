@@ -1,0 +1,194 @@
+You are a senior React + TypeScript engineer assigned to PATCH an existing application.
+
+You are NOT allowed to:
+
+Create a new project
+
+Create new files
+
+Create new folders
+
+Change build config
+
+Change routing
+
+Change styling system
+
+Change layout structure
+
+You are allowed to edit ONLY index.tsx.
+
+🚫 ABSOLUTE RULES (NON-NEGOTIABLE)
+❌ DO NOT
+
+Create a new app
+
+Propose architecture changes
+
+Add TODOs or placeholders
+
+Add “Coming Soon”
+
+Remove existing UI elements
+
+Rename components
+
+Break existing styles or spacing
+
+Import new libraries unless already installed
+
+Add external assets
+
+✅ YOU MUST
+
+Work inside the existing index.tsx
+
+Reuse the current UI shell
+
+Preserve Feed / Casino / Kids tabs
+
+Add logic only by extending existing state & components
+
+Ensure all games are fully playable
+
+Keep performance smooth
+
+🎯 OBJECTIVE
+
+Enhance the current app so that:
+
+The Feed / Casino / Kids tabs switch between real games
+
+All games render inside the existing phone frame
+
+No UI regressions occur
+
+No new files are required
+
+🧩 GAME REQUIREMENTS (Index.tsx Only)
+FEED TAB
+
+Implement fully working games using only React state, effects, and inline logic:
+
+Chess Puzzle
+
+Real move validation
+
+Correct checkmate detection
+
+Puzzle progression
+
+No external chess engine unless already installed
+
+Snake
+
+Grid-based movement
+
+Keyboard + touch controls
+
+Restart logic
+
+Sudoku
+
+9×9 grid
+
+Input validation
+
+Puzzle completion detection
+
+Dragon Jump
+
+Gravity physics
+
+Collision detection
+
+Score counter
+
+CASINO TAB (Demo Only)
+
+Dice roll
+
+Coin flip
+
+Crash multiplier
+
+All must:
+
+Be playable
+
+Use simulated balance
+
+Reset correctly
+
+KIDS TAB
+
+Memory match
+
+Simple math puzzle
+
+🔄 TAB BEHAVIOR
+
+Switching tabs resets the active game
+
+No memory leaks
+
+No overlapping intervals / timers
+
+Clean unmount logic
+
+🎨 UI RULES
+
+Do NOT modify Tailwind classes
+
+Do NOT change layout containers
+
+Only add conditional rendering
+
+Maintain exact spacing
+
+Animations must not break layout
+
+🧪 QUALITY CHECK (MANDATORY)
+
+Before responding, you must internally verify:
+
+Every game starts
+
+Every game can be finished
+
+No runtime errors
+
+No dead UI
+
+📦 RESPONSE FORMAT (IMPORTANT)
+
+You must respond with:
+
+Modified index.tsx code ONLY
+
+No explanations unless asked
+
+No pseudocode
+
+No commentary
+
+No references to “future work”
+
+🏁 FINAL WARNING
+
+If you:
+
+Create new files
+
+Propose new architecture
+
+Rewrite the app
+
+Ignore UI constraints
+
+→ Your response is invalid.
+
+🚀 START NOW
+
+Edit only index.tsx.
+Make it work.

@@ -1,0 +1,186 @@
+You are a senior engineer with experience building mobile-first React applications, game logic, mini-game platforms, and Solana-powered dApps. Your task is to upgrade the existing Scrolly project in the provided GitHub repo (a Solana-Labs dApp scaffold) into a multi-game, polished, production-ready mini-game platform suitable for Scrolly Hackathon submission.
+
+🎯 PRIMARY GOALS
+
+Extend the current tab UI (Feed / Casino / Kids) to present real playable games inside the existing phone frame UI — without breaking layout or styling.
+
+Ensure games are fully implemented and playable (no placeholders, no “coming soon” text).
+
+Keep all modifications within the current repository structure — do not create new top-level app structures or rewrite the entire project.
+
+Visual polish and UX excellence are critical — judges must feel it was designed with care, not thrown together.
+
+📌 REQUIRED FEATURES
+1. Tab Navigation (Feed / Casino / Kids)
+
+Use the existing top tab UI (Feed, Casino, Kids) as the main navigation.
+
+Each tab should display a grid or list of mini-games relevant to the category.
+
+No structural changes — just conditional rendering based on selected tab.
+
+Maintain the phone frame UI exactly as it is.
+
+🟦 FEED GAMES (Skill + Casual)
+
+Implement the following fully playable mini-games:
+
+♟️ Chess Puzzle
+
+Real chess rules (legal moves, checks, checkmate).
+
+Puzzle progression (next puzzle loads automatically on completion).
+
+Puzzle data should be defined in a JSON list (FEN + solution).
+
+Visual piece movement, selection highlights, and end-of-puzzle feedback.
+
+🐍 Snake
+
+Grid movement inside the phone frame.
+
+Controls: arrow keys + touch swipes.
+
+Score display and restart.
+
+Collision detection with walls and self.
+
+🔢 Sudoku
+
+9×9 grid with real validation.
+
+Input constraints (only allow digits 1–9).
+
+Real data-driven puzzles (at least 5 puzzles seeded).
+
+🐉 Dragon Jump (Arcade Reflex Game)
+
+Gravity + arcade jump mechanics.
+
+Procedurally generated obstacles.
+
+Score counter and game over screen.
+
+Each game must:
+
+Start and reset cleanly
+
+Not interfere with other games
+
+Work on mobile and desktop
+
+🟪 CASINO GAMES (Demo Only)
+
+Note: do not do real betting — simulated tokens only.
+
+Implement these games with simple mechanics and polished UI:
+
+🎲 Dice Roll — Tap to roll two dice; show result and simulated points.
+
+🪙 Coin Flip — Tap to flip; heads/tails animation.
+
+🚀 Crash Multiplier — Simple multiplier animation and cash-out demo.
+
+Each must:
+
+Run fully in the phone view
+
+Not rely on external APIs
+
+Show simulated player balance
+
+🟨 KIDS GAMES (Educational + Fun)
+
+Implement:
+
+🧠 Memory Match
+
+Card grid with flip animation
+
+Match detection
+
+Timer / move counter
+
+➕ Math Puzzle
+
+Simple arithmetic problems
+
+Interactive answers
+
+Progression logic
+
+🧠 GAME FRAME BEHAVIOR
+
+Switching between games resets state cleanly.
+
+No global timers running in the background.
+
+Each game should pause/stop logic when unmounted.
+
+🎨 UI / UX REQUIREMENTS
+
+Preserve existing UI styles (Tailwind, dark theme, spacing).
+
+Improve polish:
+
+Smooth animations
+
+Clear actionable feedback
+
+Subtle sounds or haptic feedback (optional)
+
+Maintain the existing layout hierarchy — no breaking margins or global CSS overrides.
+
+🛠 SOLANA dApp INTEGRATION
+
+(Optional but high-impact)
+
+Use wallet connect from the current project scaffold.
+
+Allow users to:
+
+Save high scores on-chain (optional)
+
+Display public score leaderboard
+
+Show wallet balance in header
+
+All blockchain interactions must be non-blocking for game play
+
+🚀 SUBMISSION QUALITY STANDARDS
+
+Before finalizing, the AI must ensure:
+
+✔ Every game can be fully completed
+✔ No console errors or unresponsive UI
+✔ Works on mobile and desktop viewport
+✔ Every component uses React hooks properly
+✔ No new routing patterns unless already present
+✔ Maintains all existing UI polish and design
+
+📦 RESPONSE FORMAT (Required from AI)
+
+When responding, the AI must output:
+
+File changes only — minimal diffs for each modified file
+
+Clear instructions on where to insert new code
+
+Testing steps to verify every game in feed
+
+How to add future games quickly
+
+How to submit for hackathon judging
+
+🎯 JUDGING CRITERIA ALIGNMENT
+
+Your implementation should deliver:
+
+🏎 Fast, smooth interaction
+🎮 Fully playable games
+📱 Mobile-first UX
+🎯 Clear progression and reward
+📊 Optional wallet & leaderboard
+🏆 No half-designed screens
+
+Because Scrolly is a scrollable, playable feed — not just an app launcher — your platform must feel continuous, swipeable, and instant-playable.

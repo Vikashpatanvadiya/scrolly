@@ -1,0 +1,186 @@
+ou are a senior UI/UX engineer and casual game designer.
+
+The app is already built and functional.
+Your task is NOT to add new features, but to significantly improve visual quality and usability.
+
+🔒 HARD CONSTRAINTS (DO NOT BREAK)
+❌ DO NOT
+
+Add new games
+
+Add chess back
+
+Create new files
+
+Create a new project
+
+Change routing or layout structure
+
+Add heavy animations or libraries
+
+Add placeholders or “Coming Soon”
+
+✅ YOU MUST
+
+Work inside existing files (prefer index.tsx)
+
+Improve UI only via:
+
+Tailwind classes
+
+Spacing
+
+Colors
+
+Micro-interactions
+
+Keep the phone-frame layout intact
+
+Keep Feed / Casino / Kids tabs
+
+🎯 OBJECTIVE
+
+Transform the app from:
+
+“Functional demo”
+
+into:
+
+“Polished, fun, judge-ready game experience”
+
+🧹 REQUIRED CLEANUP
+
+Completely remove Chess Puzzle
+
+Remove UI, logic, buttons, and references
+
+Replace with better spacing and balance
+
+Focus on fewer games, but make them feel great
+
+🎮 GAME-SPECIFIC UI IMPROVEMENTS
+🐍 Snake
+
+Improve:
+
+Board contrast
+
+Smooth movement (CSS transitions)
+
+Score display (large, centered, animated)
+
+Clear Game Over state
+
+Restart button with animation
+
+🐉 Dragon Jump
+
+Improve:
+
+Character visibility
+
+Parallax-style background using gradients
+
+Obstacle clarity
+
+Floating score counter
+
+Smooth jump feedback
+
+🔢 Sudoku / Puzzle Game
+
+Improve:
+
+Grid alignment
+
+Tap-friendly cells
+
+Error highlighting
+
+Completion animation
+
+🟪 CASINO GAMES UI
+
+Improve:
+
+Button feedback (press / glow)
+
+Result animations
+
+Clear win / lose states
+
+Visual separation between controls & result
+
+“Demo Mode” badge (subtle)
+
+🟨 KIDS GAMES UI
+
+Improve:
+
+Bigger tap targets
+
+Bright but controlled colors
+
+Simple animations
+
+Clear success feedback
+
+✨ GLOBAL UI POLISH (VERY IMPORTANT)
+
+Apply across the app:
+
+Consistent card style
+
+Rounded corners
+
+Soft shadows
+
+Gradient highlights
+
+Smooth transitions
+
+Remove visual clutter
+
+Improve typography hierarchy
+
+Center important actions
+
+No layout breaking.
+
+🧪 QUALITY CHECK
+
+Before finishing, verify:
+
+UI feels smooth
+
+No overlapping elements
+
+No text overflow
+
+No broken spacing
+
+Mobile-first touch works perfectly
+
+📦 RESPONSE FORMAT
+
+Respond with:
+
+Updated code only
+
+No explanations
+
+No commentary
+
+No TODOs
+
+🏁 JUDGE-WINNING MINDSET
+
+Judges remember:
+
+“This felt really good to play”
+
+“Everything worked smoothly”
+
+“UI was clean and intentional”
+
+They do not care how complex the logic is.
