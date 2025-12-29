@@ -29,9 +29,22 @@ const Snake: FC = () => {
   const [dir, setDir] = useState({x: 0, y: -1});
   const [nextDir, setNextDir] = useState({x: 0, y: -1});
   const [gameOver, setGameOver] = useState(false);
+  const [gameStarted, setGameStarted] = useState(false);
   const [score, setScore] = useState(0);
 
+  const startGame = () => {
+    setGameStarted(true);
+    setGameOver(false);
+    setScore(0);
+    setSnake([{x: 10, y: 10}]);
+    setDir({x: 0, y: -1});
+    setNextDir({x: 0, y: -1});
+    setFood({x: 5, y: 5});
+  };
+
   useEffect(() => {
+    if (!gameStarted) return;
+    
     const handleKeyDown = (e: KeyboardEvent) => {
       if (gameOver) return;
       
@@ -52,10 +65,10 @@ const Snake: FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [dir, gameOver]);
+  }, [dir, gameOver, gameStarted]);
 
   useEffect(() => {
-    if (gameOver) return;
+    if (gameOver || !gameStarted) return;
     const interval = setInterval(() => {
       setDir(nextDir);
       setSnake(prev => {
@@ -75,10 +88,10 @@ const Snake: FC = () => {
       });
     }, 120);
     return () => clearInterval(interval);
-  }, [nextDir, food, gameOver]);
+  }, [nextDir, food, gameOver, gameStarted]);
 
   const handleDirectionClick = (newDir: {x: number, y: number}) => {
-    if (gameOver) return;
+    if (gameOver || !gameStarted) return;
     if (newDir.x !== 0 && dir.x === 0) setNextDir(newDir);
     if (newDir.y !== 0 && dir.y === 0) setNextDir(newDir);
   };
@@ -87,46 +100,62 @@ const Snake: FC = () => {
     <Card>
       <GameHeader title="NEON SLITHER" subtitle="Classic Arcade" icon="🐍" color="bg-green-500/20 text-green-400" />
       <div className="p-6 flex flex-col items-center">
-        <div className="flex justify-between w-full mb-4 px-2">
-          <div className="text-[10px] font-black text-white/30 uppercase tracking-widest">Score</div>
-          <div className="text-xl font-black text-green-400 tabular-nums animate-pulse">{score.toString().padStart(3, '0')}</div>
-        </div>
-        
-        <div className="relative bg-black/60 rounded-2xl border-2 border-white/5 shadow-inner overflow-hidden" style={{width: 240, height: 240}}>
-          {snake.map((s, i) => (
-            <div 
-              key={i} 
-              className="absolute bg-green-400 rounded-sm shadow-[0_0_10px_rgba(74,222,128,0.5)] transition-all duration-100" 
-              style={{left: s.x*12, top: s.y*12, width: 11, height: 11, opacity: 1 - (i * 0.03)}} 
-            />
-          ))}
-          <div 
-            className="absolute bg-red-500 rounded-full animate-bounce shadow-[0_0_15px_rgba(239,68,68,0.8)]" 
-            style={{left: food.x*12 + 2, top: food.y*12 + 2, width: 8, height: 8}} 
-          />
-          {gameOver && (
-            <div className="absolute inset-0 bg-black/90 flex flex-col items-center justify-center backdrop-blur-sm animate-in fade-in zoom-in duration-300">
-              <p className="text-red-500 font-black text-3xl tracking-tighter mb-1">CRASHED</p>
-              <p className="text-[10px] font-bold text-white/40 uppercase mb-6">Final Score: {score}</p>
-              <button 
-                onClick={() => {setSnake([{x: 10, y: 10}]); setGameOver(false); setScore(0); setDir({x:0, y:-1}); setNextDir({x:0, y:-1});}} 
-                className="px-8 py-3 bg-white text-black text-xs font-black rounded-full hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10"
-              >
-                RETRY
-              </button>
+        {!gameStarted ? (
+          <div className="flex flex-col items-center justify-center h-80">
+            <div className="text-6xl mb-6 animate-bounce">🐍</div>
+            <h3 className="text-2xl font-black text-white mb-4 tracking-widest">NEON SLITHER</h3>
+            <p className="text-sm text-white/60 mb-8 text-center">Use arrow keys or buttons to control the snake.<br/>Eat the red food to grow and increase your score!</p>
+            <button 
+              onClick={startGame}
+              className="px-12 py-4 bg-green-500 hover:bg-green-600 text-white text-lg font-black rounded-full transition-all shadow-xl shadow-green-500/20 hover:scale-105 active:scale-95"
+            >
+              START GAME
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex justify-between w-full mb-4 px-2">
+              <div className="text-[10px] font-black text-white/30 uppercase tracking-widest">Score</div>
+              <div className="text-xl font-black text-green-400 tabular-nums animate-pulse">{score.toString().padStart(3, '0')}</div>
             </div>
-          )}
-        </div>
+            
+            <div className="relative bg-black/60 rounded-2xl border-2 border-white/5 shadow-inner overflow-hidden" style={{width: 240, height: 240}}>
+              {snake.map((s, i) => (
+                <div 
+                  key={i} 
+                  className="absolute bg-green-400 rounded-sm shadow-[0_0_10px_rgba(74,222,128,0.5)] transition-all duration-100" 
+                  style={{left: s.x*12, top: s.y*12, width: 11, height: 11, opacity: 1 - (i * 0.03)}} 
+                />
+              ))}
+              <div 
+                className="absolute bg-red-500 rounded-full animate-bounce shadow-[0_0_15px_rgba(239,68,68,0.8)]" 
+                style={{left: food.x*12 + 2, top: food.y*12 + 2, width: 8, height: 8}} 
+              />
+              {gameOver && (
+                <div className="absolute inset-0 bg-black/90 flex flex-col items-center justify-center backdrop-blur-sm animate-in fade-in zoom-in duration-300">
+                  <p className="text-red-500 font-black text-3xl tracking-tighter mb-1">CRASHED</p>
+                  <p className="text-[10px] font-bold text-white/40 uppercase mb-6">Final Score: {score}</p>
+                  <button 
+                    onClick={startGame} 
+                    className="px-8 py-3 bg-white text-black text-xs font-black rounded-full hover:scale-105 active:scale-95 transition-all shadow-xl shadow-white/10"
+                  >
+                    RETRY
+                  </button>
+                </div>
+              )}
+            </div>
 
-        <div className="grid grid-cols-3 gap-2 mt-8">
-          <div /> 
-          <button onClick={() => handleDirectionClick({x: 0, y: -1})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">↑</button> 
-          <div />
-          <button onClick={() => handleDirectionClick({x: -1, y: 0})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">←</button> 
-          <button onClick={() => handleDirectionClick({x: 0, y: 1})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">↓</button> 
-          <button onClick={() => handleDirectionClick({x: 1, y: 0})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">→</button>
-        </div>
-        <p className="text-center text-[10px] font-bold text-white/20 uppercase tracking-[0.2em] mt-4">Use arrow keys or buttons</p>
+            <div className="grid grid-cols-3 gap-2 mt-8">
+              <div /> 
+              <button onClick={() => handleDirectionClick({x: 0, y: -1})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">↑</button> 
+              <div />
+              <button onClick={() => handleDirectionClick({x: -1, y: 0})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">←</button> 
+              <button onClick={() => handleDirectionClick({x: 0, y: 1})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">↓</button> 
+              <button onClick={() => handleDirectionClick({x: 1, y: 0})} className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/20 flex items-center justify-center text-xl transition-all">→</button>
+            </div>
+            <p className="text-center text-[10px] font-bold text-white/20 uppercase tracking-[0.2em] mt-4">Use arrow keys or buttons</p>
+          </>
+        )}
       </div>
     </Card>
   );
@@ -218,9 +247,20 @@ const DragonJump: FC = () => {
   const OBSTACLE_WIDTH = 20;
   const GAME_HEIGHT = 160;
 
+  const [gameStarted, setGameStarted] = useState(false);
+
+  const startGame = () => {
+    setGameStarted(true);
+    reset();
+  };
+
   const jump = () => {
     if (gameOver) {
       reset();
+      return;
+    }
+    if (!gameStarted) {
+      startGame();
       return;
     }
     if (gameStateRef.current.playerY === GROUND_Y) {
@@ -244,6 +284,8 @@ const DragonJump: FC = () => {
   }, [playerY]);
 
   useEffect(() => {
+    if (!gameStarted) return;
+    
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'ArrowUp') {
         e.preventDefault();
@@ -252,10 +294,10 @@ const DragonJump: FC = () => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [gameOver]);
+  }, [gameOver, gameStarted]);
 
   useEffect(() => {
-    if (gameOver) return;
+    if (gameOver || !gameStarted) return;
 
     const gameLoop = setInterval(() => {
       const state = gameStateRef.current;
@@ -322,60 +364,76 @@ const DragonJump: FC = () => {
     }, 16);
 
     return () => clearInterval(gameLoop);
-  }, [gameOver]);
+  }, [gameOver, gameStarted]);
 
   return (
     <Card>
       <GameHeader title="SKY RUSH" subtitle="Dino Runner Style" icon="🦖" color="bg-gray-500/20 text-gray-400" />
-      <div className="p-6" onClick={jump}>
-        <div ref={containerRef} className="relative w-full h-40 rounded-3xl overflow-hidden cursor-pointer shadow-inner bg-[#f7f7f7] border-2 border-gray-200">
-          <div className="absolute top-4 right-6 text-2xl font-black text-gray-400 tabular-nums">{score.toString().padStart(5, '0')}</div>
-          
-          {/* Ground line */}
-          <div className="absolute bottom-4 w-full h-[2px] bg-gray-300" />
-          
-          {/* Player */}
-          <div 
-            className="absolute z-20 flex items-center justify-center text-2xl -scale-x-100"
-            style={{
-              bottom: `${playerY + 4}px`,
-              left: `${PLAYER_X}px`,
-              width: `${PLAYER_SIZE}px`,
-              height: `${PLAYER_SIZE}px`,
-            }}
-          >
-            {gameOver ? '💀' : '🦖'}
-          </div>
-          
-          {/* Obstacles */}
-          {obstacles.map(obs => (
-            <div
-              key={obs.id}
-              className="absolute flex items-center justify-center text-xl"
-              style={{
-                bottom: `${(obs.type === 'bird' ? 60 : 0) + 4}px`,
-                left: `${obs.x}px`,
-                width: `${OBSTACLE_WIDTH}px`,
-                height: `${obs.height}px`,
-              }}
+      <div className="p-6">
+        {!gameStarted ? (
+          <div className="flex flex-col items-center justify-center h-80">
+            <div className="text-6xl mb-6 animate-bounce">🦖</div>
+            <h3 className="text-2xl font-black text-white mb-4 tracking-widest">SKY RUSH</h3>
+            <p className="text-sm text-white/60 mb-8 text-center">Jump over obstacles and survive as long as possible!<br/>Press Space or click to jump.</p>
+            <button 
+              onClick={startGame}
+              className="px-12 py-4 bg-gray-500 hover:bg-gray-600 text-white text-lg font-black rounded-full transition-all shadow-xl shadow-gray-500/20 hover:scale-105 active:scale-95"
             >
-              {obs.type === 'bird' ? '🐦' : '🌵'}
-            </div>
-          ))}
-          
-          {gameOver && (
-            <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center backdrop-blur-[1px] animate-in fade-in duration-300">
-              <p className="text-gray-600 font-black text-2xl mb-4 tracking-widest">GAME OVER</p>
-              <button 
-                onClick={(e) => {e.stopPropagation(); reset()}} 
-                className="p-3 bg-gray-100 rounded-full hover:bg-gray-200 transition-all text-2xl"
+              START GAME
+            </button>
+          </div>
+        ) : (
+          <div onClick={jump}>
+            <div ref={containerRef} className="relative w-full h-40 rounded-3xl overflow-hidden cursor-pointer shadow-inner bg-[#f7f7f7] border-2 border-gray-200">
+              <div className="absolute top-4 right-6 text-2xl font-black text-gray-400 tabular-nums">{score.toString().padStart(5, '0')}</div>
+              
+              {/* Ground line */}
+              <div className="absolute bottom-4 w-full h-[2px] bg-gray-300" />
+              
+              {/* Player */}
+              <div 
+                className="absolute z-20 flex items-center justify-center text-2xl -scale-x-100"
+                style={{
+                  bottom: `${playerY + 4}px`,
+                  left: `${PLAYER_X}px`,
+                  width: `${PLAYER_SIZE}px`,
+                  height: `${PLAYER_SIZE}px`,
+                }}
               >
-                🔄
-              </button>
+                {gameOver ? '💀' : '🦖'}
+              </div>
+              
+              {/* Obstacles */}
+              {obstacles.map(obs => (
+                <div
+                  key={obs.id}
+                  className="absolute flex items-center justify-center text-xl"
+                  style={{
+                    bottom: `${(obs.type === 'bird' ? 60 : 0) + 4}px`,
+                    left: `${obs.x}px`,
+                    width: `${OBSTACLE_WIDTH}px`,
+                    height: `${obs.height}px`,
+                  }}
+                >
+                  {obs.type === 'bird' ? '🐦' : '🌵'}
+                </div>
+              ))}
+              
+              {gameOver && (
+                <div className="absolute inset-0 bg-white/60 flex flex-col items-center justify-center backdrop-blur-[1px] animate-in fade-in duration-300">
+                  <p className="text-gray-600 font-black text-2xl mb-4 tracking-widest">GAME OVER</p>
+                  <button 
+                    onClick={(e) => {e.stopPropagation(); startGame()}} 
+                    className="p-3 bg-gray-100 rounded-full hover:bg-gray-200 transition-all text-2xl"
+                  >
+                    🔄
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mt-4">Press Space or Click to Jump</p>
+            <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mt-4">Press Space or Click to Jump</p>
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -392,7 +450,7 @@ const Mines: FC<{ balance: number; onBalanceChange: (delta: number) => void }> =
   const startLevel = () => {
     if (balance < bet) return;
     onBalanceChange(-bet);
-    const newGrid = Array(25).fill(null).map(() => ({ type: 'gem' as const, revealed: false }));
+    const newGrid: Array<{ type: 'gem' | 'mine'; revealed: boolean }> = Array(25).fill(null).map(() => ({ type: 'gem' as const, revealed: false }));
     let minesPlaced = 0;
     while (minesPlaced < mineCount) {
       const idx = Math.floor(Math.random() * 25);
@@ -642,28 +700,35 @@ export const HomeView: FC = () => {
   const { publicKey } = useWallet();
   const { connection } = useConnection();
   const [activeTab, setActiveTab] = useState<Tab>('FEED');
-  const [casinoBalance, setCasinoBalance] = useState(500);
+  const [casinoBalance, setCasinoBalance] = useState(1000);
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
 
-  const { getUserSOLBalance } = useUserSOLBalanceStore();
-  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const { getUserSOLBalance, balance: solBalance } = useUserSOLBalanceStore();
 
   useEffect(() => {
     if (!publicKey) {
-      setWalletBalance(null);
       return;
     }
-
-    (async () => {
-      const balance = await getUserSOLBalance(publicKey, connection);
-      setWalletBalance(balance || 0);
-    })();
+    getUserSOLBalance(publicKey, connection);
   }, [publicKey, connection, getUserSOLBalance]);
 
   return (
     <div className="md:hero mx-auto p-4">
       <div className="md:hero-content flex flex-col w-full max-w-5xl">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-12 mb-10 w-full">
+        {/* Wallet Balance Display - Only show in Casino section */}
+        {activeTab === 'CASINO' && (
+          <div className="w-full flex justify-center mb-6">
+            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-gradient-to-r from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 shadow-2xl backdrop-blur-xl">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl animate-bounce">🪙</span>
+                <span className="text-lg font-black text-yellow-400 tabular-nums">{casinoBalance.toLocaleString()}</span>
+                <span className="text-xs font-bold text-yellow-400/60 uppercase tracking-widest">COINS</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-6 mb-10 w-full">
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <div className="mb-8 inline-flex items-center rounded-full bg-white/5 p-1.5 border border-white/10 shadow-2xl backdrop-blur-xl">
               {TABS.map(tab => (

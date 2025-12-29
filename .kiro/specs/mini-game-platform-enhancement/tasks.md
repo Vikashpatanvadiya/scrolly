@@ -60,7 +60,7 @@ Transform the existing Scrolly app from a scrolling feed into a section-based ga
   - **Property 5: Sudoku Input Validation**
   - **Validates: Requirements 2.6, 2.7, 2.8**
 
-- [ ] 6. Implement simulated wallet system
+- [x] 6. Implement simulated wallet system
   - Create wallet state management with 1000 coin default balance
   - Add wallet balance display at top of screen with coin/chip styling
   - Implement bet placement and balance deduction logic
