@@ -509,99 +509,7 @@ const Mines: FC<{ balance: number; onBalanceChange: (delta: number) => void }> =
   );
 };
 
-const HelicopterMoonShot: FC<{ balance: number; onBalanceChange: (delta: number) => void }> = ({ balance, onBalanceChange }) => {
-  const [bet, setBet] = useState(10);
-  const [multiplier, setMultiplier] = useState(1.0);
-  const [gameState, setGameState] = useState<'betting' | 'playing' | 'crashed'>('betting');
-  const [history, setHistory] = useState<number[]>([]);
-
-  useEffect(() => {
-    if (gameState !== 'playing') return;
-    const interval = setInterval(() => {
-      setMultiplier(m => {
-        const crashChance = 0.01 + (m * 0.005);
-        if (Math.random() < crashChance) {
-          setGameState('crashed');
-          setHistory(prev => [m, ...prev].slice(0, 5));
-          return m;
-        }
-        return parseFloat((m + 0.02).toFixed(2));
-      });
-    }, 100);
-    return () => clearInterval(interval);
-  }, [gameState]);
-
-  const start = () => {
-    if (balance < bet) return;
-    onBalanceChange(-bet);
-    setMultiplier(1.0);
-    setGameState('playing');
-  };
-
-  const cashOut = () => {
-    if (gameState !== 'playing') return;
-    onBalanceChange(Math.floor(bet * multiplier));
-    setGameState('betting');
-  };
-
-  return (
-    <Card className="bg-[#0f1923]">
-      <GameHeader title="SKY HIGH" subtitle="Helicopter Multiplier" icon="🚁" color="bg-green-500/20 text-green-400" />
-      <div className="p-6 space-y-6">
-        <div className="relative h-64 bg-[#1a2c38] rounded-3xl overflow-hidden border border-[#213743] shadow-inner">
-          <div className="absolute top-8 left-1/2 -translate-x-1/2 text-7xl font-black tabular-nums transition-all duration-75">
-            <span className={gameState === 'crashed' ? 'text-red-500 scale-90 blur-sm' : 'text-green-400 drop-shadow-[0_0_20px_rgba(74,222,128,0.3)]'}>
-              {multiplier.toFixed(2)}x
-            </span>
-          </div>
-
-          <div 
-            className="absolute transition-all duration-100 ease-linear flex flex-col items-center"
-            style={{ 
-              bottom: `${Math.min(70, (multiplier - 1) * 20)}%`, 
-              left: `${Math.min(80, (multiplier - 1) * 5)}%`,
-              transform: gameState === 'crashed' ? 'rotate(180deg) translateY(-20px)' : 'none'
-            }}
-          >
-            <div className="text-5xl animate-bounce">
-              {gameState === 'crashed' ? '💥' : '🚁'}
-            </div>
-            {gameState === 'playing' && <div className="text-white/20 text-[8px] animate-pulse">TAKEOFF</div>}
-          </div>
-
-          <div className="absolute bottom-4 left-4 flex gap-2">
-            {history.map((h, i) => (
-              <span key={i} className={`text-[10px] font-black px-2 py-1 rounded bg-black/40 ${h >= 2 ? 'text-green-400' : 'text-red-400'}`}>
-                {h.toFixed(2)}x
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex gap-4">
-          <div className="flex-1 bg-[#1a2c38] p-3 rounded-xl border border-[#213743]">
-            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Wager</label>
-            <input 
-              type="number" value={bet} onChange={e => setBet(Math.max(1, parseInt(e.target.value) || 0))}
-              className="w-full bg-transparent text-white font-black outline-none"
-              disabled={gameState === 'playing'}
-            />
-          </div>
-          {gameState !== 'playing' ? (
-            <button onClick={start} className="flex-[2] bg-green-500 hover:bg-green-600 text-white font-black rounded-xl shadow-lg shadow-green-500/20 transition-all">
-              PLAY
-            </button>
-          ) : (
-            <button onClick={cashOut} className="flex-[2] bg-yellow-500 hover:bg-yellow-600 text-black font-black rounded-xl shadow-lg shadow-yellow-500/20 transition-all animate-pulse">
-              CASH OUT ({Math.floor(bet * multiplier)} 🪙)
-            </button>
-          )}
-        </div>
-      </div>
-    </Card>
-  );
-};
-
+// HelicopterMoonShot component removed
 const Memory: FC = () => {
   const emojis = ['🎮', '🎯', '🎨', '🎭', '🎪', '🎸'];
   const [cards, setCards] = useState<string[]>([]);
@@ -836,10 +744,6 @@ export const HomeView: FC = () => {
         {activeTab === 'CASINO' && (
           <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 w-full space-y-8">
             <Mines
-              balance={casinoBalance}
-              onBalanceChange={delta => setCasinoBalance(b => Math.max(0, b + delta))}
-            />
-            <HelicopterMoonShot
               balance={casinoBalance}
               onBalanceChange={delta => setCasinoBalance(b => Math.max(0, b + delta))}
             />
