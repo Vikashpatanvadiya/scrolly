@@ -381,200 +381,224 @@ const DragonJump: FC = () => {
   );
 };
 
-const Casino: FC<{ balance: number; onBalanceChange: (delta: number) => void }> = ({ balance, onBalanceChange }) => {
-  const [betAmount, setBetAmount] = useState(50);
-  const [result, setResult] = useState('');
-  const [rolling, setRolling] = useState(false);
-  const [crash, setCrash] = useState(1.0);
-  const [active, setActive] = useState(false);
-  const [crashBet, setCrashBet] = useState(50);
+const Mines: FC<{ balance: number; onBalanceChange: (delta: number) => void }> = ({ balance, onBalanceChange }) => {
+  const [bet, setBet] = useState(10);
+  const [mineCount, setMineCount] = useState(3);
+  const [grid, setGrid] = useState<Array<{ type: 'gem' | 'mine'; revealed: boolean }>>([]);
+  const [gameState, setGameState] = useState<'betting' | 'playing' | 'ended'>('betting');
   const [multiplier, setMultiplier] = useState(1);
+  const [potentialWin, setPotentialWin] = useState(0);
 
-  const playDice = () => {
-    if (balance < betAmount || rolling) return;
-    setRolling(true);
-    setResult('');
-    onBalanceChange(-betAmount);
-    
-    setTimeout(() => {
-      const d1 = Math.ceil(Math.random()*6);
-      const d2 = Math.ceil(Math.random()*6);
-      const sum = d1 + d2;
-      const won = sum >= 7;
-      
-      if (won) {
-        const winAmount = betAmount * 2;
-        onBalanceChange(winAmount);
-        setResult(`🎲 ${d1} + ${d2} = ${sum} | WIN +${winAmount}`);
-      } else {
-        setResult(`🎲 ${d1} + ${d2} = ${sum} | LOSS -${betAmount}`);
+  const startLevel = () => {
+    if (balance < bet) return;
+    onBalanceChange(-bet);
+    const newGrid = Array(25).fill(null).map(() => ({ type: 'gem' as const, revealed: false }));
+    let minesPlaced = 0;
+    while (minesPlaced < mineCount) {
+      const idx = Math.floor(Math.random() * 25);
+      if (newGrid[idx].type === 'gem') {
+        newGrid[idx].type = 'mine';
+        minesPlaced++;
       }
-      setRolling(false);
-    }, 800);
+    }
+    setGrid(newGrid);
+    setGameState('playing');
+    setMultiplier(1);
+    setPotentialWin(bet);
   };
 
-  const playCoin = () => {
-    if (balance < betAmount || rolling) return;
-    setRolling(true);
-    setResult('');
-    onBalanceChange(-betAmount);
-    
-    setTimeout(() => {
-      const won = Math.random() > 0.5;
-      const outcome = won ? 'HEADS' : 'TAILS';
-      
-      if (won) {
-        const winAmount = betAmount * 2;
-        onBalanceChange(winAmount);
-        setResult(`🪙 ${outcome} | WIN +${winAmount}`);
-      } else {
-        setResult(`🪙 ${outcome} | LOSS -${betAmount}`);
-      }
-      setRolling(false);
-    }, 800);
+  const calculateNextMultiplier = (currentRevealed: number) => {
+    const total = 25;
+    const remainingGems = total - mineCount - currentRevealed;
+    const probabilityOfMine = mineCount / (total - currentRevealed);
+    return 1 / (1 - probabilityOfMine);
   };
 
-  useEffect(() => {
-    if (!active) return;
-    const t = setInterval(() => {
-      setCrash(c => {
-        // Probability of crashing increases as multiplier goes up
-        const crashChance = 0.02 + (c * 0.01);
-        if (Math.random() < crashChance) { 
-          setActive(false);
-          setResult(`💥 CRASHED at ${c.toFixed(2)}x | LOSS -${crashBet}`);
-          return c; 
-        }
-        return parseFloat((c + 0.05).toFixed(2));
-      });
-    }, 100);
-    return () => clearInterval(t);
-  }, [active, crashBet]);
+  const clickCell = (idx: number) => {
+    if (gameState !== 'playing' || grid[idx].revealed) return;
 
-  const startCrash = () => {
-    if (balance < crashBet || active) return;
-    onBalanceChange(-crashBet);
-    setCrash(1.0);
-    setActive(true);
-    setResult('');
+    const newGrid = [...grid];
+    newGrid[idx].revealed = true;
+    setGrid(newGrid);
+
+    if (newGrid[idx].type === 'mine') {
+      setGameState('ended');
+      setPotentialWin(0);
+    } else {
+      const revealedGems = newGrid.filter(c => c.revealed && c.type === 'gem').length;
+      const nextMult = multiplier * calculateNextMultiplier(revealedGems - 1);
+      setMultiplier(nextMult);
+      setPotentialWin(Math.floor(bet * nextMult));
+      
+      if (revealedGems === 25 - mineCount) {
+        cashOut();
+      }
+    }
   };
 
   const cashOut = () => {
-    if (!active) return;
-    const winAmount = Math.floor(crashBet * crash);
-    onBalanceChange(winAmount);
-    setResult(`✅ Cashed out at ${crash.toFixed(2)}x | WIN +${winAmount}`);
-    setActive(false);
+    if (gameState !== 'playing') return;
+    onBalanceChange(potentialWin);
+    setGameState('ended');
   };
 
   return (
-    <div className="grid md:grid-cols-2 gap-6">
-      <Card>
-        <GameHeader title="HIGH STAKES" subtitle="Dice & Coin" icon="💎" color="bg-indigo-500/20 text-indigo-400" />
-        <div className="p-6">
-          <div className="mb-6 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl p-4">
-            <div className="flex justify-between items-center mb-4">
-              <label className="text-[10px] font-black text-indigo-400/60 uppercase tracking-widest">Bet Amount</label>
-              <span className="text-xl font-black text-indigo-400">{betAmount} 🪙</span>
+    <Card className="bg-[#0f1923] border-[#213743]">
+      <GameHeader title="MINES" subtitle="Risk & Reward" icon="💣" color="bg-blue-500/20 text-blue-400" />
+      <div className="p-6 grid md:grid-cols-[1fr,2fr] gap-8">
+        <div className="space-y-6">
+          <div className="bg-[#1a2c38] p-4 rounded-xl space-y-4">
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Bet Amount</label>
+              <div className="relative">
+                <input 
+                  type="number" value={bet} onChange={e => setBet(Math.max(1, parseInt(e.target.value) || 0))}
+                  className="w-full bg-[#0f1923] border border-[#213743] rounded-lg py-3 px-4 text-white font-black"
+                  disabled={gameState === 'playing'}
+                />
+                <span className="absolute right-4 top-3 text-yellow-500">🪙</span>
+              </div>
             </div>
-            <input 
-              type="range" min="10" max="500" step="10" 
-              value={betAmount}
-              onChange={e => setBetAmount(parseInt(e.target.value))}
-              className="w-full accent-indigo-500"
-              disabled={rolling}
-            />
-          </div>
-
-          <div className="flex gap-3 mb-6">
-            <button 
-              onClick={playDice} 
-              disabled={rolling || balance < betAmount} 
-              className="group flex-1 py-6 bg-white/5 hover:bg-indigo-500/20 active:bg-indigo-500/30 rounded-2xl border border-white/5 hover:border-indigo-500/20 transition-all disabled:opacity-30"
-            >
-              <div className="text-2xl mb-1 group-hover:scale-110 transition-transform">🎲</div>
-              <div className="font-black text-[10px] text-indigo-400 uppercase tracking-widest">Dice</div>
-            </button>
-            <button 
-              onClick={playCoin} 
-              disabled={rolling || balance < betAmount} 
-              className="group flex-1 py-6 bg-white/5 hover:bg-purple-500/20 active:bg-purple-500/30 rounded-2xl border border-white/5 hover:border-purple-500/20 transition-all disabled:opacity-30"
-            >
-              <div className="text-2xl mb-1 group-hover:scale-110 transition-transform">🪙</div>
-              <div className="font-black text-[10px] text-purple-400 uppercase tracking-widest">Coin</div>
-            </button>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">Mines ({mineCount})</label>
+              <input 
+                type="range" min="1" max="24" value={mineCount} onChange={e => setMineCount(parseInt(e.target.value))}
+                className="w-full accent-blue-500"
+                disabled={gameState === 'playing'}
+              />
+            </div>
+            {gameState === 'betting' || gameState === 'ended' ? (
+              <button onClick={startLevel} className="w-full py-4 bg-blue-500 hover:bg-blue-600 text-white font-black rounded-lg transition-all shadow-lg shadow-blue-500/20">
+                BET
+              </button>
+            ) : (
+              <button onClick={cashOut} className="w-full py-4 bg-green-500 hover:bg-green-600 text-white font-black rounded-lg transition-all animate-pulse">
+                CASH OUT ({potentialWin} 🪙)
+              </button>
+            )}
           </div>
           
-          <div className="h-20 bg-black/40 rounded-2xl flex items-center justify-center border border-white/5 shadow-inner p-4 text-center">
-            {rolling ? (
-              <div className="flex gap-2">
-                <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                <div className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" />
-              </div>
-            ) : (
-              <span className="text-xs font-black text-white tracking-wide">{result || 'SELECT GAME & PLACE BET'}</span>
-            )}
+          <div className="bg-[#1a2c38] p-4 rounded-xl">
+            <div className="flex justify-between text-[10px] font-black uppercase tracking-widest mb-1">
+              <span className="text-gray-400">Next Multiplier</span>
+              <span className="text-green-400">{(multiplier * calculateNextMultiplier(grid.filter(c => c.revealed).length)).toFixed(2)}x</span>
+            </div>
           </div>
         </div>
-      </Card>
 
-      <Card>
-        <GameHeader title="MOON SHOT" subtitle="Multiplier Challenge" icon="🚀" color="bg-red-500/20 text-red-400" />
-        <div className="p-6">
-          <div className="mb-6 bg-red-500/5 border border-red-500/10 rounded-2xl p-4">
-            <div className="flex justify-between items-center mb-4">
-              <label className="text-[10px] font-black text-red-400/60 uppercase tracking-widest">Risk Amount</label>
-              <span className="text-xl font-black text-red-400">{crashBet} 🪙</span>
+        <div className="grid grid-cols-5 gap-2 bg-[#1a2c38] p-4 rounded-2xl shadow-2xl">
+          {grid.length > 0 ? grid.map((cell, i) => (
+            <button
+              key={i}
+              onClick={() => clickCell(i)}
+              className={`aspect-square rounded-lg flex items-center justify-center text-2xl transition-all duration-300 ${
+                cell.revealed 
+                  ? (cell.type === 'mine' ? 'bg-red-500/20 shadow-inner' : 'bg-blue-500/20 shadow-inner')
+                  : 'bg-[#2f4553] hover:bg-[#3c5464] active:scale-95 shadow-lg shadow-black/20'
+              }`}
+              disabled={gameState !== 'playing' || cell.revealed}
+            >
+              {cell.revealed ? (cell.type === 'mine' ? '💣' : '💎') : ''}
+            </button>
+          )) : Array(25).fill(0).map((_, i) => (
+            <div key={i} className="aspect-square rounded-lg bg-[#2f4553] opacity-50" />
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+const HelicopterMoonShot: FC<{ balance: number; onBalanceChange: (delta: number) => void }> = ({ balance, onBalanceChange }) => {
+  const [bet, setBet] = useState(10);
+  const [multiplier, setMultiplier] = useState(1.0);
+  const [gameState, setGameState] = useState<'betting' | 'playing' | 'crashed'>('betting');
+  const [history, setHistory] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (gameState !== 'playing') return;
+    const interval = setInterval(() => {
+      setMultiplier(m => {
+        const crashChance = 0.01 + (m * 0.005);
+        if (Math.random() < crashChance) {
+          setGameState('crashed');
+          setHistory(prev => [m, ...prev].slice(0, 5));
+          return m;
+        }
+        return parseFloat((m + 0.02).toFixed(2));
+      });
+    }, 100);
+    return () => clearInterval(interval);
+  }, [gameState]);
+
+  const start = () => {
+    if (balance < bet) return;
+    onBalanceChange(-bet);
+    setMultiplier(1.0);
+    setGameState('playing');
+  };
+
+  const cashOut = () => {
+    if (gameState !== 'playing') return;
+    onBalanceChange(Math.floor(bet * multiplier));
+    setGameState('betting');
+  };
+
+  return (
+    <Card className="bg-[#0f1923]">
+      <GameHeader title="SKY HIGH" subtitle="Helicopter Multiplier" icon="🚁" color="bg-green-500/20 text-green-400" />
+      <div className="p-6 space-y-6">
+        <div className="relative h-64 bg-[#1a2c38] rounded-3xl overflow-hidden border border-[#213743] shadow-inner">
+          <div className="absolute top-8 left-1/2 -translate-x-1/2 text-7xl font-black tabular-nums transition-all duration-75">
+            <span className={gameState === 'crashed' ? 'text-red-500 scale-90 blur-sm' : 'text-green-400 drop-shadow-[0_0_20px_rgba(74,222,128,0.3)]'}>
+              {multiplier.toFixed(2)}x
+            </span>
+          </div>
+
+          <div 
+            className="absolute transition-all duration-100 ease-linear flex flex-col items-center"
+            style={{ 
+              bottom: `${Math.min(70, (multiplier - 1) * 20)}%`, 
+              left: `${Math.min(80, (multiplier - 1) * 5)}%`,
+              transform: gameState === 'crashed' ? 'rotate(180deg) translateY(-20px)' : 'none'
+            }}
+          >
+            <div className="text-5xl animate-bounce">
+              {gameState === 'crashed' ? '💥' : '🚁'}
             </div>
+            {gameState === 'playing' && <div className="text-white/20 text-[8px] animate-pulse">TAKEOFF</div>}
+          </div>
+
+          <div className="absolute bottom-4 left-4 flex gap-2">
+            {history.map((h, i) => (
+              <span key={i} className={`text-[10px] font-black px-2 py-1 rounded bg-black/40 ${h >= 2 ? 'text-green-400' : 'text-red-400'}`}>
+                {h.toFixed(2)}x
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex gap-4">
+          <div className="flex-1 bg-[#1a2c38] p-3 rounded-xl border border-[#213743]">
+            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1">Wager</label>
             <input 
-              type="range" min="10" max="500" step="10" 
-              value={crashBet}
-              onChange={e => setCrashBet(parseInt(e.target.value))}
-              className="w-full accent-red-500"
-              disabled={active}
+              type="number" value={bet} onChange={e => setBet(Math.max(1, parseInt(e.target.value) || 0))}
+              className="w-full bg-transparent text-white font-black outline-none"
+              disabled={gameState === 'playing'}
             />
           </div>
-
-          <div className="bg-black/80 rounded-3xl p-8 text-center border-2 border-red-500/10 shadow-inner mb-6 relative overflow-hidden">
-            <div className={`text-6xl font-black tabular-nums transition-all duration-75 ${active ? 'text-red-500 scale-110 drop-shadow-[0_0_30px_rgba(239,68,68,0.5)]' : 'text-white/10'}`}>
-              {crash.toFixed(2)}x
-            </div>
-            {active && (
-              <div className="mt-4 flex flex-col items-center">
-                <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden mt-2">
-                  <div className="h-full bg-red-500 animate-pulse" style={{ width: `${Math.min(100, (crash - 1) * 20)}%` }} />
-                </div>
-                <div className="text-[10px] font-black text-red-500/60 mt-2 animate-pulse uppercase tracking-widest">Current Value: {Math.floor(crashBet * crash)} 🪙</div>
-              </div>
-            )}
-          </div>
-
-          <div className="flex gap-3">
-            {!active ? (
-              <button 
-                onClick={startCrash} 
-                disabled={balance < crashBet} 
-                className="flex-1 py-4 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-black text-xs tracking-widest transition-all shadow-lg shadow-red-500/20 active:scale-95 disabled:opacity-30"
-              >
-                LAUNCH ROCKET
-              </button>
-            ) : (
-              <button 
-                onClick={cashOut} 
-                className="flex-1 py-4 bg-green-500 hover:bg-green-600 text-white rounded-2xl font-black text-xs tracking-widest transition-all shadow-lg shadow-green-500/20 animate-pulse active:scale-95"
-              >
-                CASH OUT (+{Math.floor(crashBet * crash - crashBet)})
-              </button>
-            )}
-          </div>
-
-          {result && !active && (
-            <div className="mt-4 text-[10px] font-black text-center text-white/40 uppercase tracking-widest">{result}</div>
+          {gameState !== 'playing' ? (
+            <button onClick={start} className="flex-[2] bg-green-500 hover:bg-green-600 text-white font-black rounded-xl shadow-lg shadow-green-500/20 transition-all">
+              PLAY
+            </button>
+          ) : (
+            <button onClick={cashOut} className="flex-[2] bg-yellow-500 hover:bg-yellow-600 text-black font-black rounded-xl shadow-lg shadow-yellow-500/20 transition-all animate-pulse">
+              CASH OUT ({Math.floor(bet * multiplier)} 🪙)
+            </button>
           )}
         </div>
-      </Card>
-    </div>
+      </div>
+    </Card>
   );
 };
 
@@ -754,7 +778,12 @@ export const HomeView: FC = () => {
           </div>
 
           <div className="flex flex-col items-center md:items-end gap-3">
-            <div className="text-[9px] font-bold text-white/20 uppercase tracking-[0.4em]">Solana Mainnet-Beta</div>
+            <div className="px-6 py-4 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-md text-center md:text-right min-w-[200px] shadow-2xl transition-all hover:border-white/20">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 mb-1">Total Balance</p>
+              <p className="text-2xl font-black text-white tracking-tight">
+                {casinoBalance} 🪙
+              </p>
+            </div>
           </div>
         </div>
 
@@ -805,8 +834,12 @@ export const HomeView: FC = () => {
         )}
 
         {activeTab === 'CASINO' && (
-          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 w-full">
-            <Casino
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 w-full space-y-8">
+            <Mines
+              balance={casinoBalance}
+              onBalanceChange={delta => setCasinoBalance(b => Math.max(0, b + delta))}
+            />
+            <HelicopterMoonShot
               balance={casinoBalance}
               onBalanceChange={delta => setCasinoBalance(b => Math.max(0, b + delta))}
             />
