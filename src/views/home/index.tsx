@@ -686,12 +686,6 @@ export const HomeView: FC = () => {
           </div>
 
           <div className="flex flex-col items-center md:items-end gap-3">
-            <div className="px-6 py-4 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-md text-center md:text-right min-w-[200px] shadow-2xl transition-all hover:border-white/20">
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 mb-1">Total Balance</p>
-              <p className="text-2xl font-black text-white tracking-tight">
-                {casinoBalance} 🪙
-              </p>
-            </div>
           </div>
         </div>
 
