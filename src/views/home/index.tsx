@@ -336,7 +336,7 @@ const DragonJump: FC = () => {
           
           {/* Player */}
           <div 
-            className="absolute z-20 flex items-center justify-center text-2xl"
+            className="absolute z-20 flex items-center justify-center text-2xl -scale-x-100"
             style={{
               bottom: `${playerY + 4}px`,
               left: `${PLAYER_X}px`,
@@ -733,10 +733,6 @@ export const HomeView: FC = () => {
       <div className="md:hero-content flex flex-col w-full max-w-5xl">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mt-12 mb-10 w-full">
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <div className="px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-black uppercase tracking-[0.25em] text-indigo-200 mb-4 inline-block">
-              Arcade Mode Active
-            </div>
-            
             <div className="mb-8 inline-flex items-center rounded-full bg-white/5 p-1.5 border border-white/10 shadow-2xl backdrop-blur-xl">
               {TABS.map(tab => (
                 <button
@@ -758,16 +754,6 @@ export const HomeView: FC = () => {
           </div>
 
           <div className="flex flex-col items-center md:items-end gap-3">
-            <div className="px-6 py-4 rounded-[2rem] bg-white/5 border border-white/10 backdrop-blur-md text-center md:text-right min-w-[200px] shadow-2xl transition-all hover:border-white/20">
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/30 mb-1">Wallet Balance</p>
-              <p className="text-2xl font-black text-white tracking-tight">
-                {publicKey ? (
-                  walletBalance !== null ? `${walletBalance.toFixed(3)} SOL` : 'Loading...'
-                ) : (
-                  'Connect wallet'
-                )}
-              </p>
-            </div>
             <div className="text-[9px] font-bold text-white/20 uppercase tracking-[0.4em]">Solana Mainnet-Beta</div>
           </div>
         </div>
